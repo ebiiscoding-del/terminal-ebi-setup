@@ -960,3 +960,93 @@ flightdeck-flash() {
   echo "✅  Rebooting... panel back at http://192.168.1.100"
 }
 alias fd-flash="flightdeck-flash"
+
+# ─────────────────────────────────────────────
+# Qwen 3.5 9B Local Coding / Agent Model
+# ─────────────────────────────────────────────
+
+export QWEN_MODEL="/Users/ebi/Workshop/craftlane/tools/LLMs/llm-models/Qwen3.5-9B-UD-Q4_K_XL.gguf"
+export QWEN_PORT="9931"
+export QWEN_PID="/tmp/qwen-llama.pid"
+export QWEN_LOG="/tmp/qwen-llama.log"
+
+qwen-start() {
+    if [ -f "$QWEN_PID" ] && kill -0 "$(cat "$QWEN_PID")" 2>/dev/null; then
+        echo "Qwen is already running on port $QWEN_PORT"
+        return
+    fi
+
+    echo "Starting Qwen 3.5 9B — 128K context..."
+
+    nohup llama-server \
+        -m "$QWEN_MODEL" \
+        -ngl 99 \
+        -c 131072 \
+        --parallel 1 \
+        --flash-attn on \
+        --cache-type-k q8_0 \
+        --cache-type-v q8_0 \
+        --port "$QWEN_PORT" \
+        --alias onde-balanced \
+        > "$QWEN_LOG" 2>&1 &
+
+    echo $! > "$QWEN_PID"
+
+    sleep 3
+
+    if kill -0 "$(cat "$QWEN_PID")" 2>/dev/null; then
+        echo "Qwen started."
+        echo "Model: Qwen 3.5 9B"
+        echo "Context: 128K"
+        echo "PID: $(cat "$QWEN_PID")"
+        echo "API: http://127.0.0.1:$QWEN_PORT/v1"
+        echo "Log: $QWEN_LOG"
+    else
+        echo "Qwen failed to start."
+        tail -40 "$QWEN_LOG"
+        rm -f "$QWEN_PID"
+    fi
+}
+
+qwen-stop() {
+    if [ ! -f "$QWEN_PID" ]; then
+        echo "Qwen is not running."
+        return
+    fi
+
+    PID="$(cat "$QWEN_PID")"
+
+    if kill -0 "$PID" 2>/dev/null; then
+        echo "Stopping Qwen..."
+        kill "$PID"
+
+        while kill -0 "$PID" 2>/dev/null; do
+            sleep 1
+        done
+
+        echo "Qwen stopped."
+    else
+        echo "Qwen process is already stopped."
+    fi
+
+    rm -f "$QWEN_PID"
+}
+
+qwen-status() {
+    if [ -f "$QWEN_PID" ] && kill -0 "$(cat "$QWEN_PID")" 2>/dev/null; then
+        echo "Qwen 3.5 9B is running."
+        echo "PID: $(cat "$QWEN_PID")"
+        echo "Context: 128K"
+        echo "API: http://127.0.0.1:$QWEN_PORT/v1"
+    else
+        echo "Qwen is stopped."
+    fi
+}
+
+qwen-log() {
+    if [ -f "$QWEN_LOG" ]; then
+        tail -f "$QWEN_LOG"
+    else
+        echo "No Qwen log found."
+    fi
+}
