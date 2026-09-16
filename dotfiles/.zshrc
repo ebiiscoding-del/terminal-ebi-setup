@@ -962,7 +962,9 @@ flightdeck-flash() {
 alias fd-flash="flightdeck-flash"
 
 # ─────────────────────────────────────────────
+# Works On My Mac
 # Qwen 3.5 9B Local Coding / Agent Model
+# 256K Context
 # ─────────────────────────────────────────────
 
 export QWEN_MODEL="/Users/ebi/Workshop/craftlane/tools/LLMs/llm-models/Qwen3.5-9B-UD-Q4_K_XL.gguf"
@@ -972,22 +974,24 @@ export QWEN_LOG="/tmp/qwen-llama.log"
 
 qwen-start() {
     if [ -f "$QWEN_PID" ] && kill -0 "$(cat "$QWEN_PID")" 2>/dev/null; then
-        echo "Qwen is already running on port $QWEN_PORT"
+        echo "Works On My Mac is already running on port $QWEN_PORT"
         return
     fi
 
-    echo "Starting Qwen 3.5 9B — 128K context..."
+    echo "Starting Works On My Mac..."
+    echo "Model: Qwen 3.5 9B"
+    echo "Context: 256K"
 
     nohup llama-server \
         -m "$QWEN_MODEL" \
         -ngl 99 \
-        -c 131072 \
+        -c 262144 \
         --parallel 1 \
         --flash-attn on \
         --cache-type-k q8_0 \
         --cache-type-v q8_0 \
         --port "$QWEN_PORT" \
-        --alias onde-balanced \
+        --alias works-on-my-mac \
         > "$QWEN_LOG" 2>&1 &
 
     echo $! > "$QWEN_PID"
@@ -995,14 +999,16 @@ qwen-start() {
     sleep 3
 
     if kill -0 "$(cat "$QWEN_PID")" 2>/dev/null; then
-        echo "Qwen started."
-        echo "Model: Qwen 3.5 9B"
-        echo "Context: 128K"
+        echo ""
+        echo "Works On My Mac started."
         echo "PID: $(cat "$QWEN_PID")"
         echo "API: http://127.0.0.1:$QWEN_PORT/v1"
+        echo "Context: 256K"
         echo "Log: $QWEN_LOG"
     else
-        echo "Qwen failed to start."
+        echo ""
+        echo "Works On My Mac failed to start."
+        echo "Last log entries:"
         tail -40 "$QWEN_LOG"
         rm -f "$QWEN_PID"
     fi
@@ -1010,23 +1016,23 @@ qwen-start() {
 
 qwen-stop() {
     if [ ! -f "$QWEN_PID" ]; then
-        echo "Qwen is not running."
+        echo "Works On My Mac is not running."
         return
     fi
 
     PID="$(cat "$QWEN_PID")"
 
     if kill -0 "$PID" 2>/dev/null; then
-        echo "Stopping Qwen..."
+        echo "Stopping Works On My Mac..."
         kill "$PID"
 
         while kill -0 "$PID" 2>/dev/null; do
             sleep 1
         done
 
-        echo "Qwen stopped."
+        echo "Works On My Mac stopped."
     else
-        echo "Qwen process is already stopped."
+        echo "Works On My Mac process is already stopped."
     fi
 
     rm -f "$QWEN_PID"
@@ -1034,12 +1040,13 @@ qwen-stop() {
 
 qwen-status() {
     if [ -f "$QWEN_PID" ] && kill -0 "$(cat "$QWEN_PID")" 2>/dev/null; then
-        echo "Qwen 3.5 9B is running."
+        echo "Works On My Mac is running."
+        echo "Model: Qwen 3.5 9B"
         echo "PID: $(cat "$QWEN_PID")"
-        echo "Context: 128K"
+        echo "Context: 256K"
         echo "API: http://127.0.0.1:$QWEN_PORT/v1"
     else
-        echo "Qwen is stopped."
+        echo "Works On My Mac is stopped."
     fi
 }
 
@@ -1047,6 +1054,6 @@ qwen-log() {
     if [ -f "$QWEN_LOG" ]; then
         tail -f "$QWEN_LOG"
     else
-        echo "No Qwen log found."
+        echo "No Works On My Mac log found."
     fi
 }
