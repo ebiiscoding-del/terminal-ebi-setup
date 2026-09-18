@@ -1056,4 +1056,4 @@ qwen-log() {
     else
         echo "No Works On My Mac log found."
     fi
-}
+}export OCI_CLI_AUTH=security_token
